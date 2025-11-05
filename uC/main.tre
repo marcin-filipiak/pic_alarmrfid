@@ -1,0 +1,110 @@
+ÀÄmain
+   ÀÄMAIN  0/950  Ram=1
+      ÃÄ@cinit1  (Inline)  Ram=0
+      ÃÄ@delay_ms1  0/38  Ram=1
+      ÃÄcan_init  0/442  Ram=1
+      ³  ÃÄcan_set_mode  0/34  Ram=2
+      ³  ÃÄcan_set_baud  0/52  Ram=0
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÃÄcan_set_id  0/296  Ram=11
+      ³  ÀÄcan_set_mode  0/34  Ram=2
+      ÃÄled_g  0/22  Ram=1
+      ³  ÃÄ@delay_ms1  0/38  Ram=1
+      ³  ÀÄ@delay_ms1  0/38  Ram=1
+      ÃÄinit  0/70  Ram=0
+      ³  ÃÄreset  0/14  Ram=0
+      ³  ³  ÀÄwriteMFRC522  0/44  Ram=4
+      ³  ³     ÀÄ@delay_ms1  0/38  Ram=1
+      ³  ÃÄwriteMFRC522  0/44  Ram=4
+      ³  ³  ÀÄ*
+      ³  ÃÄwriteMFRC522  0/44  Ram=4
+      ³  ³  ÀÄ*
+      ³  ÃÄwriteMFRC522  0/44  Ram=4
+      ³  ³  ÀÄ*
+      ³  ÃÄwriteMFRC522  0/44  Ram=4
+      ³  ³  ÀÄ*
+      ³  ÃÄwriteMFRC522  0/44  Ram=4
+      ³  ³  ÀÄ*
+      ³  ÃÄwriteMFRC522  0/44  Ram=4
+      ³  ³  ÀÄ*
+      ³  ÀÄantennaOn  0/30  Ram=1
+      ³     ÃÄreadMFRC522  0/46  Ram=4
+      ³     ÀÄsetBitMask  0/26  Ram=4
+      ³        ÃÄreadMFRC522  0/46  Ram=4
+      ³        ÀÄwriteMFRC522  0/44  Ram=4
+      ³           ÀÄ*
+      ÃÄ@delay_ms1  0/38  Ram=1
+      ÃÄcan_putd  0/382  Ram=17
+      ³  ÀÄcan_set_id  0/296  Ram=11
+      ÃÄ@delay_ms1  0/38  Ram=1
+      ÃÄled_r  0/24  Ram=1
+      ³  ÃÄ@delay_ms1  0/38  Ram=1
+      ³  ÀÄ@delay_ms1  0/38  Ram=1
+      ÃÄled_g  0/22  Ram=1
+      ³  ÀÄ*
+      ÃÄcan_getd  (Inline)  Ram=17
+      ³  ÀÄcan_get_id  0/482  Ram=14
+      ÃÄbeep_ok  0/36  Ram=0
+      ³  ÃÄ@delay_ms1  0/38  Ram=1
+      ³  ÃÄ@delay_ms1  0/38  Ram=1
+      ³  ÀÄ@delay_ms1  0/38  Ram=1
+      ÃÄbeep_ok  0/36  Ram=0
+      ³  ÀÄ*
+      ÃÄisCard  0/36  Ram=17
+      ³  ÀÄMFRC522Request  0/80  Ram=7
+      ³     ÃÄwriteMFRC522  0/44  Ram=4
+      ³     ³  ÀÄ*
+      ³     ÀÄMFRC522ToCard  0/366  Ram=17
+      ³        ÃÄwriteMFRC522  0/44  Ram=4
+      ³        ³  ÀÄ*
+      ³        ÃÄclearBitMask  0/28  Ram=4
+      ³        ³  ÃÄreadMFRC522  0/46  Ram=4
+      ³        ³  ÀÄwriteMFRC522  0/44  Ram=4
+      ³        ³     ÀÄ*
+      ³        ÃÄsetBitMask  0/26  Ram=4
+      ³        ³  ÀÄ*
+      ³        ÃÄwriteMFRC522  0/44  Ram=4
+      ³        ³  ÀÄ*
+      ³        ÃÄwriteMFRC522  0/44  Ram=4
+      ³        ³  ÀÄ*
+      ³        ÃÄwriteMFRC522  0/44  Ram=4
+      ³        ³  ÀÄ*
+      ³        ÃÄsetBitMask  0/26  Ram=4
+      ³        ³  ÀÄ*
+      ³        ÃÄreadMFRC522  0/46  Ram=4
+      ³        ÃÄclearBitMask  0/28  Ram=4
+      ³        ³  ÀÄ*
+      ³        ÃÄreadMFRC522  0/46  Ram=4
+      ³        ÃÄreadMFRC522  0/46  Ram=4
+      ³        ÃÄreadMFRC522  0/46  Ram=4
+      ³        ÀÄreadMFRC522  0/46  Ram=4
+      ÃÄled_y  0/28  Ram=1
+      ³  ÃÄ@delay_ms1  0/38  Ram=1
+      ³  ÀÄ@delay_ms1  0/38  Ram=1
+      ÃÄreadCardSerial  0/56  Ram=17
+      ³  ÀÄanticoll  0/136  Ram=8
+      ³     ÃÄwriteMFRC522  0/44  Ram=4
+      ³     ³  ÀÄ*
+      ³     ÀÄMFRC522ToCard  0/366  Ram=17
+      ³        ÀÄ*
+      ÃÄbeep  0/20  Ram=0
+      ³  ÀÄ@delay_ms1  0/38  Ram=1
+      ÃÄCalc_Crc8  0/62  Ram=4
+      ÀÄcan_putd  0/382  Ram=17
+         ÀÄ*

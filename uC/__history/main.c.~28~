@@ -1,0 +1,52 @@
+#include <18F4550.h> 
+#fuses INTRC_IO, NOMCLR,NOWDT,NOPROTECT,NOLVP,NODEBUG,VREGEN 
+#use delay(clock=4000000)
+#use rs232(baud=9600, xmit=PIN_B4, rcv=PIN_B3, bits=9,parity=N) 
+
+#define  _NRSTPD PIN_D0//reset
+#define  _chipSelectPin PIN_D1//SS
+
+//spi modes 
+#define SPI_MODE_0  (SPI_L_TO_H | SPI_XMIT_L_TO_H) 
+#define SPI_MODE_1  (SPI_L_TO_H) 
+#define SPI_MODE_2  (SPI_H_TO_L) 
+#define SPI_MODE_3  (SPI_H_TO_L | SPI_XMIT_L_TO_H) 
+// 
+
+#include "rf_ardu.c"
+
+#define LED PIN_A0
+
+void blinkled(int t){
+   output_high(LED); 
+   delay_ms(t); 
+   output_low(LED);  
+   delay_ms(t); 
+}
+
+//////////////main program starts here//////////////////////////
+void main() {
+    //setup_spi(SPI_MASTER);
+    setup_spi(SPI_MASTER|SPI_MODE_3);
+   
+    init(); //inicjacja modulu rfid
+    
+    printf("uC Say hello! \n");
+    
+    while(true){
+        printf("I am waiting... \n");
+        delay_ms(100);
+        if (isCard()) {
+            blinkled(200);
+             printf("Card detected \n");
+            /* If so then get its serial number */
+            if (readCardSerial()==1){
+                printf("mamy seriala\n");
+                //printf("Serial: %d:%d:%d:%d:%d:%d \n",serNum[0],serNum[1],serNum[2],serNum[3],serNum[4],serNum[5]);
+            }
+            
+            
+        }
+    }
+
+}

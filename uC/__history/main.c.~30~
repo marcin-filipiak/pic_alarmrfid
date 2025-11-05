@@ -1,0 +1,86 @@
+#include <18F25K80.h> 
+#fuses INTRC_IO,NOMCLR,NOWDT,NOPROTECT,PUT
+#use delay(clock=4000000)
+#use rs232(baud=9600, xmit=PIN_C6, rcv=PIN_C7, bits=9,parity=N, errors) 
+
+#define  _NRSTPD PIN_C0//reset
+#define  _chipSelectPin PIN_C1//SS / oznaczony na module jako sda
+
+//spi modes 
+#define SPI_MODE_0  (SPI_L_TO_H | SPI_XMIT_L_TO_H) 
+#define SPI_MODE_1  (SPI_L_TO_H) 
+#define SPI_MODE_2  (SPI_H_TO_L) 
+#define SPI_MODE_3  (SPI_H_TO_L | SPI_XMIT_L_TO_H) 
+// 
+
+#include "rf_ardu.c"
+
+#define LEDG PIN_A0
+#define LEDY PIN_A1
+#define LEDR PIN_A2
+
+void led_g(int t){
+   output_high(LEDG); 
+   delay_ms(t); 
+   output_low(LEDG);  
+   delay_ms(t); 
+}
+
+void led_y(int t){
+   output_high(LEDY); 
+   delay_ms(t); 
+   output_low(LEDY);  
+   delay_ms(t); 
+}
+
+void led_r(int t){
+   output_high(LEDR); 
+   delay_ms(t); 
+   output_low(LEDR);  
+   delay_ms(t); 
+}
+
+//////////////main program starts here//////////////////////////
+void main() {
+    setup_spi(SPI_MASTER|SPI_MODE_3);
+    
+    unsigned char zap=0;
+
+    init(); //inicjacja modulu rfid
+    
+    delay_ms(300);
+    
+    printf("uC Say hello! \n");
+    
+    while(true){
+        printf("I am waiting... \n");
+        delay_ms(100);
+        
+        if (isCard()) {
+            led_y(100);
+             printf("Card detected \n");
+            // If so then get its serial number
+            if (readCardSerial()==1){
+                
+                //brak znanych kart
+                if (zap == 0){
+                      zap = serNum[1];
+                }
+
+                //karta jest ta zapamietana
+                if(zap == serNum[1]){
+                      led_g(500);
+                }
+                else {
+                      led_r(500);
+                }
+
+                
+                printf("mamy seriala\n");
+                //printf("Serial: %d:%d:%d:%d:%d:%d \n",serNum[0],serNum[1],serNum[2],serNum[3],serNum[4],serNum[5]);
+            }      
+        }
+        
+    }
+
+}

@@ -1,0 +1,153 @@
+#include <18F25k80.h> 
+#fuses INTRC_IO, NOPROTECT, PUT, BROWNOUT, NOWDT
+#use delay(clock=8000000) 
+#use rs232(baud=9600, xmit=PIN_C6, rcv=PIN_C7, ERRORS) 
+
+#define st_unarmed     0
+#define st_armed       1
+#define st_alarm       2
+
+#define  _NRSTPD PIN_C1 //reset
+#define  _chipSelectPin PIN_C2//SS / oznaczony na module jako sda
+
+//spi modes 
+#define SPI_MODE_0  (SPI_L_TO_H | SPI_XMIT_L_TO_H) 
+#define SPI_MODE_1  (SPI_L_TO_H) 
+#define SPI_MODE_2  (SPI_H_TO_L) 
+#define SPI_MODE_3  (SPI_H_TO_L | SPI_XMIT_L_TO_H) 
+ 
+#define LEDG PIN_A2
+#define LEDY PIN_A3
+#define LEDR PIN_A5
+#define BEEPER PIN_C0
+
+#include "rf_ardu.c" //obsluga modulu rf
+#include "crc8bit.c" //obliczanie crc8bit 
+
+///--------CAN DEFINES----------
+#include <can-18F4580.c>  // Use correct driver 
+#define CAN_ALARM_ID  20 
+#define CAN_KEY_ID    21 
+
+void beep(){
+   output_high(BEEPER); 
+   delay_ms(100); 
+   output_low(BEEPER);
+}
+
+void beep_ok(){
+   output_high(BEEPER); 
+   delay_ms(100); 
+   output_low(BEEPER);
+   delay_ms(100); 
+   output_high(BEEPER); 
+   delay_ms(100); 
+   output_low(BEEPER); 
+}
+
+void beep_no(){
+   output_high(BEEPER); 
+   delay_ms(900); 
+   output_low(BEEPER);   
+}
+
+void led_g(int t){
+   output_high(LEDG); 
+   delay_ms(t); 
+   output_low(LEDG);  
+   delay_ms(t); 
+}
+
+void led_y(int t){
+   output_high(LEDY); 
+   delay_ms(t); 
+   output_low(LEDY);  
+   delay_ms(t); 
+}
+
+void led_r(int t){
+   output_high(LEDR); 
+   delay_ms(t); 
+   output_low(LEDR);  
+   delay_ms(t); 
+}
+
+//////////////main program starts here//////////////////////////
+void main() {
+    setup_spi(SPI_MASTER|SPI_MODE_3);
+    
+    //stan alarmu
+    unsigned char state = st_unarmed;
+    
+    //zmienne dla magistrali CAN
+    struct rx_stat rxstat; 
+    int32 rx_id; 
+    int32 tx_id; 
+    int8 rx_len;                
+    int8 buffer[8];
+    int8 buffer2[8];
+    
+    //zmienne dla crc
+    int8 crc; 
+    int8 length; 
+    
+    //odczekanie po podlaczeniu zasilania
+    delay_ms(500);
+    can_init();  // inicjacja can
+    
+    unsigned char zap=0;
+    
+    led_g(200);
+ 
+    init(); //inicjacja modulu rfid
+        
+    delay_ms(700);
+    can_putd(CAN_ALARM_ID, 's', 1, 1, 1, 0);
+    
+    while(true){
+        delay_ms(500);
+
+        if(state == st_armed)    led_r(200);
+        if(state == st_unarmed)  led_g(200);
+
+        
+        //otrzymanie komunikatu z can    
+        if(can_getd(rx_id, buffer, rx_len, rxstat)) 
+        {
+              // Is it for this board ? 
+              if(rx_id == CAN_KEY_ID) 
+              {
+                //informacja ze centrala uzbrojona
+                if (buffer[0] == st_armed){
+                    state = st_armed;
+                    beep_ok();
+                 }
+                //informacja ze centrala rozbrojona
+                if (buffer[0] == st_unarmed){
+                    state = st_unarmed;
+                    beep_ok();
+                 }
+              }
+        }       
+        
+        //wykrycie karty przez rfid        
+        if (isCard()) {
+            //migniecie zoltym led gdy wykryto karte
+            led_y(100);
+            // If so then get its serial number
+            if (readCardSerial()==1){
+                beep();
+                //informacja do centrali ze jest wykryta karta
+                buffer[0] = 'c';
+                //zrobienie crc z seriala karty
+                buffer[1] = Calc_Crc8(serNum, 4, 0);
+                //wyslanie crc z seriala do centrali
+                can_putd(CAN_ALARM_ID, buffer, 3, 1, 1, 0);
+                //printf("Serial: %d:%d:%d:%d:%d:%d \n",serNum[0],serNum[1],serNum[2],serNum[3],serNum[4],serNum[5]);
+            }      
+        }
+        
+        
+    }
+
+}

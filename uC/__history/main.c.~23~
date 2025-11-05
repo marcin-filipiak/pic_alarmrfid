@@ -1,0 +1,37 @@
+#include <18F4550.h> 
+#fuses INTRC_IO, NOMCLR,NOWDT,NOPROTECT,NOLVP,NODEBUG,VREGEN 
+#use delay(clock=2000000)
+
+#include "address.c" 
+
+#define LED PIN_A0
+
+void blinkled(int t){
+   output_high(LED); 
+   delay_ms(t); 
+   output_low(LED);  
+   delay_ms(t); 
+}
+
+/////////////////////////////////////////////////////////////////
+void Write_MFRC522(int8 addr, int8 val){
+    spi_write(((addr<<1)&0x7E,val));
+}
+
+int8 Read_MFRC522(int8 addr){
+    int8 val = spi_read((((addr<<1)&0x7E) | 0x80,0)); //tutaj moze byc blad
+    return val;
+}
+
+void SetBitMask(int8 reg, int8 mask){
+    int8 tmp = Read_MFRC522(reg);
+    Write_MFRC522(reg, tmp | mask);
+}
+//////////////main program starts here//////////////////////////
+void main() {
+    setup_spi(SPI_MASTER);
+    while(true){
+        blinkled(500);
+    }
+
+}

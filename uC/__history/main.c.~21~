@@ -1,0 +1,21 @@
+#include <18F4550.h> 
+#fuses INTRC_IO, NOMCLR,HSPLL,NOWDT,NOPROTECT,NOLVP,NODEBUG,PLL5,CPUDIV1,VREGEN 
+#use delay(clock=8000000)
+
+#define LED PIN_A0
+
+void blinkled(int t){
+   output_high(LED); 
+   delay_ms(t); 
+   output_low(LED);  
+   delay_ms(t); 
+}
+
+//////////////main program starts here//////////////////////////
+void main() {
+
+    while(true){
+        blinkled(500);
+    }
+
+}

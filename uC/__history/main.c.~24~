@@ -1,0 +1,164 @@
+#include <18F4550.h> 
+#fuses INTRC_IO, NOMCLR,NOWDT,NOPROTECT,NOLVP,NODEBUG,VREGEN 
+#use delay(clock=2000000)
+
+#include "address.c" 
+
+#define LED PIN_A0
+
+void blinkled(int t){
+   output_high(LED); 
+   delay_ms(t); 
+   output_low(LED);  
+   delay_ms(t); 
+}
+
+/////////////////////////////////////////////////////////////////
+void Write_MFRC522(int8 addr, int8 val){
+    spi_write(((addr<<1)&0x7E,val));
+}
+
+int8 Read_MFRC522(int8 addr){
+    int8 val = spi_read((((addr<<1)&0x7E) | 0x80,0)); //tutaj moze byc blad
+    return val;
+}
+
+void SetBitMask(int8 reg, int8 mask){
+    int8 tmp = Read_MFRC522(reg);
+    Write_MFRC522(reg, tmp | mask);
+}
+
+void ClearBitMask(int8 reg, int8 mask){
+    int8 tmp = Read_MFRC522(reg);
+    Write_MFRC522(reg, tmp & (!mask));
+}
+
+void MFRC522_ToCard(int8 command, int8 sendData){
+    int8 backData[];
+    int8 backLen = 0;
+    int8 status = MI_ERR;
+    int8 irqEn = 0x00;
+    int8 waitIRq = 0x00;
+    int8 lastBits = 0;
+    int8 n = 0;
+    int8 i = 0;   
+    if (command == PCD_AUTHENT){
+      irqEn = 0x12;
+      waitIRq = 0x10;
+    }
+    if ( command == PCD_TRANSCEIVE){
+      irqEn = 0x77;
+      waitIRq = 0x30;
+    }
+    Write_MFRC522(CommIEnReg, irqEn|0x80);
+    ClearBitMask(CommIrqReg, 0x80);
+    SetBitMask(FIFOLevelReg, 0x80);
+    Write_MFRC522(CommandReg, PCD_IDLE);  
+    while(i<len(sendData)):
+      Write_MFRC522(FIFODataReg, sendData[i])
+      i = i+1
+    Write_MFRC522(CommandReg, command)      
+    if command == PCD_TRANSCEIVE:
+      SetBitMask(BitFramingReg, 0x80)    
+    i = 2000
+    while True:
+      n = Read_MFRC522(CommIrqReg)
+      i = i - 1
+      if ~((i!=0) and ~(n&0x01) and ~(n&waitIRq)):
+        break
+    ClearBitMask(BitFramingReg, 0x80)  
+    if i != 0:
+      if (Read_MFRC522(ErrorReg) & 0x1B)==0x00:
+        status = MI_OK
+        if n & irqEn & 0x01:
+          status = MI_NOTAGERR
+        if command == PCD_TRANSCEIVE:
+          n = Read_MFRC522(FIFOLevelReg)
+          lastBits = Read_MFRC522(ControlReg) & 0x07
+          if lastBits != 0:
+            backLen = (n-1)*8 + lastBits
+          else:
+            backLen = n*8          
+          if n == 0:
+            n = 1
+          if n > MAX_LEN:
+            n = MAX_LEN    
+          i = 0
+          while i<n:
+            backData.append(Read_MFRC522(FIFODataReg))
+            i = i + 1;
+      else:
+        status = MI_ERR
+    return (status,backData,backLen)
+
+def MFRC522_Anticoll():
+    backData = []
+    serNumCheck = 0
+    serNum = []
+    Write_MFRC522(BitFramingReg, 0x00)  
+    serNum.append(PICC_ANTICOLL)
+    serNum.append(0x20)
+    (status,backData,backBits) = MFRC522_ToCard(PCD_TRANSCEIVE,serNum)    
+    if(status == MI_OK):
+      i = 0
+      if len(backData)==5:
+        while i<4:
+          serNumCheck = serNumCheck ^ backData[i]
+          i = i + 1
+        if serNumCheck != backData[i]:
+          status = MI_ERR
+      else:
+        status = MI_ERR
+    return (status,backData)
+
+def MFRC522_Request(reqMode):
+    status = None
+    backBits = None
+    TagType = []
+    Write_MFRC522(BitFramingReg, 0x07)
+    TagType.append(reqMode);
+    (status,backData,backBits) = MFRC522_ToCard(PCD_TRANSCEIVE, TagType)
+    if ((status != MI_OK) | (backBits != 0x10)):
+      status = MI_ERR      
+    return (status,backBits)
+
+
+
+
+//////////////main program starts here//////////////////////////
+void main() {
+    setup_spi(SPI_MASTER);
+    while(true){
+        
+      //podanie na reset jedynki
+      //todo
+
+      //MFRC522 Reset
+      Write_MFRC522(CommandReg, PCD_RESETPHASE);
+    
+    
+      Write_MFRC522(TModeReg, 0x8D);
+      Write_MFRC522(TPrescalerReg, 0x3E);
+      Write_MFRC522(TReloadRegL, 30);
+      Write_MFRC522(TReloadRegH, 0);
+   
+      Write_MFRC522(TxAutoReg, 0x40);
+      Write_MFRC522(ModeReg, 0x3D);
+
+      //wlaczenie anteny
+      int8 temp = Read_MFRC522(TxControlReg);
+      if(!(temp & 0x03)){
+         SetBitMask(TxControlReg, 0x03);
+
+         // Scan for cards    
+         (status,TagType) = MFRC522_Request(PICC_REQIDL)
+
+         //If a card is found
+         if (status == MI_OK){
+            blink_led(500);
+         }
+      }
+        
+    }
+
+}
